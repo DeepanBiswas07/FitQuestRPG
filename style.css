@@ -266,21 +266,22 @@ button, select, input, textarea { font: inherit; }
 .xp-value {
   font-size: 1.3rem;
   font-weight: 600;
-  background: var(--gold-text);
+  background: linear-gradient(180deg, #6a4f18 0%, #94722a 55%, #6a4f18 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 251, 236, 0.95));
 }
+
+.xp-label { text-shadow: 0 0 6px rgba(255, 251, 236, 0.95); }
 
 /* ==========================================================================
    HERO — the opening shot
    ========================================================================== */
 .hero-banner {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 620px;
-  max-height: 1100px;
+  min-height: max(640px, 100vh);
+  min-height: max(640px, 100svh);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -385,7 +386,7 @@ body.scene-ready .scene { opacity: 1; transform: scale(1); filter: none; }
   position: relative;
   z-index: 2;
   max-width: 820px;
-  padding: 6rem 1.5rem 4rem;
+  padding: 6.5rem 1.5rem 8.5rem;
 }
 
 .hero-content > * {
@@ -411,6 +412,7 @@ body.scene-ready .hero-content > :nth-child(5) { transition-delay: 2.1s; }
   color: var(--accent);
   margin-bottom: 1.4rem;
   padding-left: 0.55em;
+  text-shadow: 0 0 10px rgba(255, 251, 236, 0.9);
 }
 
 .hero-badge i {
@@ -2525,7 +2527,7 @@ input[type="checkbox"] { accent-color: var(--green); width: 15px; height: 15px; 
 
 @media (max-width: 640px) {
   .main-content { padding: 1.5rem 0.9rem 0; scroll-margin-top: 100px; }
-  .hero-content { padding: 7rem 1.2rem 5rem; }
+  .hero-content { padding: 7rem 1.2rem 8rem; }
   .hero-badge { font-size: 0.6rem; letter-spacing: 0.35em; }
   .hero-title-main { letter-spacing: 0.1em; padding-left: 0.1em; }
   .hero-stats { gap: 1.1rem; padding: 0.9rem 1.2rem; }
