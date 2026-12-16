@@ -4,6 +4,7 @@ let state = {
   inprogress: [],  // Array of skill IDs
   xp: 0,
   level: 1,
+  peakLevel: 1,    // Highest level reached (stat points are awarded once per level)
   muted: false,    // Toggle sound effects
   class: null,     // "goliath" | "acrobat" | "monk"
   statPoints: 0,
@@ -13,6 +14,7 @@ let state = {
   workoutHistory: [], // Array of date strings "YYYY-MM-DD"
   envFilter: { floor: true, wall: true, furniture: true, bar: true, dip_bar: true, rings: true },
   runes: {},        // Mapping of skillId -> activeRune name
+  masteryXp: {},    // XP actually awarded per mastered skill, refunded exactly on un-mastering
   volume: 1.0,      // Volume control (0.0 to 1.0)
   voiceEnabled: true, // Toggle TTS Narrator
   musicEnabled: true // Toggle BG Music
@@ -82,6 +84,8 @@ function loadState() {
         // Ensure stats and runes are safe
         if (!state.stats) state.stats = { strength: 0, agility: 0, balance: 0 };
         if (!state.runes) state.runes = {};
+        if (!state.masteryXp || typeof state.masteryXp !== "object") state.masteryXp = {};
+        if (!state.peakLevel || state.peakLevel < state.level) state.peakLevel = state.level;
         if (!state.workoutHistory) state.workoutHistory = [];
         if (state.volume === undefined) state.volume = 1.0;
         if (state.voiceEnabled === undefined) state.voiceEnabled = true;
@@ -102,6 +106,7 @@ function confirmReset() {
       inprogress: [],
       xp: 0,
       level: 1,
+      peakLevel: 1,
       muted: state.muted,
       class: null,
       statPoints: 0,
@@ -111,6 +116,7 @@ function confirmReset() {
       workoutHistory: [],
       envFilter: { floor: true, wall: true, furniture: true, bar: true, dip_bar: true, rings: true },
       runes: {},
+      masteryXp: {},
       volume: state.volume !== undefined ? state.volume : 1.0,
       voiceEnabled: state.voiceEnabled !== undefined ? state.voiceEnabled : true,
       musicEnabled: state.musicEnabled !== undefined ? state.musicEnabled : true
@@ -155,6 +161,7 @@ function importProgress() {
         inprogress: Array.isArray(decoded.inprogress) ? decoded.inprogress : [],
         xp: typeof decoded.xp === "number" ? decoded.xp : 0,
         level: typeof decoded.level === "number" ? decoded.level : 1,
+        peakLevel: Math.max(decoded.peakLevel || 1, typeof decoded.level === "number" ? decoded.level : 1),
         muted: !!decoded.muted,
         class: decoded.class || null,
         statPoints: typeof decoded.statPoints === "number" ? decoded.statPoints : 0,
@@ -164,6 +171,7 @@ function importProgress() {
         workoutHistory: Array.isArray(decoded.workoutHistory) ? decoded.workoutHistory : [],
         envFilter: decoded.envFilter || { floor: true, wall: true, furniture: true, bar: true, dip_bar: true, rings: true },
         runes: decoded.runes || {},
+        masteryXp: decoded.masteryXp && typeof decoded.masteryXp === "object" ? decoded.masteryXp : {},
         volume: decoded.volume !== undefined ? decoded.volume : 1.0,
         voiceEnabled: decoded.voiceEnabled !== undefined ? decoded.voiceEnabled : true,
         musicEnabled: decoded.musicEnabled !== undefined ? decoded.musicEnabled : true
@@ -184,7 +192,7 @@ function importProgress() {
       if (volLbl) volLbl.innerText = `${Math.round(state.volume * 100)}%`;
       
       const muteBtn = document.getElementById("sound-toggle");
-      if (muteBtn) muteBtn.innerText = state.muted ? "🔇" : "🔊";
+      if (muteBtn) muteBtn.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#g-${state.muted ? "mute" : "sound"}"></use></svg>`;
       
       const voiceBtn = document.getElementById("voice-narrator-btn");
       if (voiceBtn) voiceBtn.innerText = state.voiceEnabled ? "Enabled" : "Disabled";

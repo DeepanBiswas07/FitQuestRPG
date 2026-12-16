@@ -45,6 +45,17 @@ function getSkillEmoji(skill) {
   }
 }
 
+// Gold line-art glyphs (symbols live in the SVG sprite in index.html)
+function glyph(name, cls = "") {
+  return `<svg class="glyph ${cls}" aria-hidden="true"><use href="#g-${name}"></use></svg>`;
+}
+
+function getSkillGlyph(skill) {
+  if (skill.boss) return glyph("crown");
+  const known = ["push", "pull", "core", "legs", "wall", "mobility"];
+  return glyph(known.includes(skill.category) ? skill.category : "leaf");
+}
+
 // Render the 2D path visualizer grid
 function renderTree() {
   const treeGrid = document.getElementById("tree-grid");
@@ -121,14 +132,14 @@ function renderTree() {
     
     const statusIcon = document.createElement("span");
     statusIcon.className = "node-status";
-    if (isMastered) statusIcon.innerText = "🏆";
-    else if (isInProgress) statusIcon.innerText = "⚡";
-    else if (isLocked) statusIcon.innerText = "🔒";
+    if (isMastered) statusIcon.innerHTML = glyph("star");
+    else if (isInProgress) statusIcon.innerHTML = glyph("moon");
+    else if (isLocked) statusIcon.innerHTML = glyph("lock");
     node.appendChild(statusIcon);
     
     const emojiSpan = document.createElement("span");
     emojiSpan.className = "node-icon";
-    emojiSpan.innerText = getSkillEmoji(skill);
+    emojiSpan.innerHTML = getSkillGlyph(skill);
     node.appendChild(emojiSpan);
     
     const nameSpan = document.createElement("span");

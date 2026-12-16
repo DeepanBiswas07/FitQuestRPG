@@ -107,12 +107,14 @@ function generateWorkout() {
     exercises: selected.map(ex => {
       let goal, isHold = false, holdSec = 15;
       
-      if (ex.desc.toLowerCase().includes("hold") || ex.desc.toLowerCase().includes("static") || ex.name.toLowerCase().includes("hold")) {
+      // Harder strength holds get shorter; stretches get longer
+      const tierIdx = Math.min(Math.max(ex.tier, 1), 5) - 1;
+      if (ex.hold) {
         isHold = true;
-        holdSec = Math.max(10, ex.tier * 10);
+        holdSec = ex.category === "mobility" ? 30 + ex.tier * 6 : [30, 20, 15, 10, 6][tierIdx];
         goal = `3 × ${holdSec}s hold`;
       } else {
-        const reps = Math.max(4, 12 - ex.tier * 2);
+        const reps = ex.category === "mobility" ? 8 : [12, 10, 8, 5, 3][tierIdx];
         goal = `3 × ${reps} reps`;
       }
       
@@ -146,10 +148,10 @@ function generateWorkout() {
     listContainer.innerHTML = "";
     
     const readinessMeta = {
-      mastered:   { label: "✅ Mastered",   color: "var(--green)" },
-      inprogress: { label: "⚡ Training",   color: "var(--accent3)" },
-      available:  { label: "🔓 Available",  color: "var(--accent)" },
-      stretch:    { label: "💪 Challenge",  color: "var(--accent2)" },
+      mastered:   { label: "✦ Mastered",   color: "var(--green)" },
+      inprogress: { label: "☾ Training",   color: "var(--accent3)" },
+      available:  { label: "❧ Available",  color: "var(--accent)" },
+      stretch:    { label: "▲ Challenge",  color: "var(--accent2)" },
     };
     
     activeWorkout.exercises.forEach(ex => {
@@ -158,7 +160,7 @@ function generateWorkout() {
       item.className = "workout-ex-item";
       item.style.cursor = "pointer";
       item.innerHTML = `
-        <span class="node-icon">${getSkillEmoji(ex)}</span>
+        <span class="node-icon">${getSkillGlyph(ex)}</span>
         <div class="workout-ex-name">
           ${ex.name}
           <div style="display:flex;gap:0.4rem;align-items:center;margin-top:0.2rem;flex-wrap:wrap;">
@@ -246,7 +248,7 @@ function damageBoss(amount) {
       startY = emoji.offsetTop + emoji.offsetHeight / 2;
     }
     
-    const colors = ["#f1c40f", "#e74c3c", "#e67e22", "#f39c12", "#ff7675"];
+    const colors = ["#c9a24a", "#e8cf86", "#7fa060", "#fff3c4", "#b8c98a"];
     const particleCount = 15;
     
     for (let i = 0; i < particleCount; i++) {
@@ -395,7 +397,7 @@ function loadSessionExercise() {
   document.getElementById("session-current-idx").innerText = activeWorkout.currentIdx + 1;
   document.getElementById("session-total-idx").innerText = activeWorkout.exercises.length;
   
-  document.getElementById("session-ex-icon").innerText = getSkillEmoji(current);
+  document.getElementById("session-ex-icon").innerHTML = getSkillGlyph(current);
   document.getElementById("session-ex-title").innerText = current.name;
   document.getElementById("session-ex-category").innerText = `${current.category.toUpperCase()} BRANCH`;
   document.getElementById("session-ex-goal").innerText = `Goal: ${current.goal}`;
@@ -735,7 +737,7 @@ function showCompletionOverlay(bossName, xpAwarded) {
   if (overlay) {
     document.getElementById("completion-boss-defeated").innerText = `${bossName} Slain!`;
     document.getElementById("completion-xp-gained").innerText = `+${xpAwarded} XP`;
-    document.getElementById("completion-streak-val").innerText = `🔥 ${state.streak} Days`;
+    document.getElementById("completion-streak-val").innerText = `${state.streak} Days`;
     document.getElementById("completion-level-val").innerText = `Lv. ${state.level}`;
     overlay.style.display = "flex";
   }

@@ -46,53 +46,56 @@ function playSound(type) {
       osc.stop(now + 0.08);
     } 
     else if (type === "chime") {
-      // Harp/Lute double pluck
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(440, now); // A4
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.3);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-      osc.start(now);
-      osc.stop(now + 0.3);
-
-      const osc2 = audioCtx.createOscillator();
-      const gain2 = audioCtx.createGain();
-      osc2.type = "triangle";
-      osc2.frequency.setValueAtTime(659.25, now + 0.06); // E5
-      osc2.frequency.exponentialRampToValueAtTime(1318.5, now + 0.36);
-      gain2.gain.setValueAtTime(0.1, now + 0.06);
-      gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
-      
-      osc2.connect(gain2);
-      gain2.connect(masterGain);
-      osc2.start(now + 0.06);
-      osc2.stop(now + 0.36);
-    } 
+      // Two soft harp plucks a fifth apart
+      [[659.25, 0], [987.77, 0.07]].forEach(([freq, delay]) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, now + delay);
+        g.gain.setValueAtTime(0, now + delay);
+        g.gain.linearRampToValueAtTime(0.09, now + delay + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.9);
+        o.connect(g);
+        g.connect(masterGain);
+        o.start(now + delay);
+        o.stop(now + delay + 0.95);
+      });
+    }
     else if (type === "levelup") {
-      // Grand medieval brass fanfare arpeggio
-      const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+      // Rising harp glissando over D major, crowned by a bell
+      const notes = [587.33, 659.25, 739.99, 880.00, 987.77, 1174.66, 1479.98];
       notes.forEach((freq, idx) => {
         const o = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        o.type = "sawtooth";
-        
-        // Organic detune
-        o.detune.setValueAtTime((Math.random() - 0.5) * 15, now);
-        
-        const startTime = now + (idx * 0.12);
-        o.frequency.setValueAtTime(freq, startTime);
-        
-        g.gain.setValueAtTime(0.0, now);
-        g.gain.setValueAtTime(0.08, startTime);
-        g.gain.linearRampToValueAtTime(0.06, startTime + 0.15);
-        g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.85);
-        
+        o.type = "triangle";
+        const t = now + idx * 0.07;
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.08, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
         o.connect(g);
         g.connect(masterGain);
-        
-        o.start(startTime);
-        o.stop(startTime + 0.85);
+        o.start(t);
+        o.stop(t + 1.45);
       });
+      const bellT = now + notes.length * 0.07;
+      const bellO = audioCtx.createOscillator();
+      const bellM = audioCtx.createOscillator();
+      const bellIdx = audioCtx.createGain();
+      const bellG = audioCtx.createGain();
+      bellO.frequency.value = 1760;
+      bellM.frequency.value = 1760 * 3.51;
+      bellIdx.gain.setValueAtTime(1500, bellT);
+      bellIdx.gain.exponentialRampToValueAtTime(1, bellT + 2);
+      bellM.connect(bellIdx);
+      bellIdx.connect(bellO.frequency);
+      bellG.gain.setValueAtTime(0, bellT);
+      bellG.gain.linearRampToValueAtTime(0.05, bellT + 0.005);
+      bellG.gain.exponentialRampToValueAtTime(0.001, bellT + 2.5);
+      bellO.connect(bellG);
+      bellG.connect(masterGain);
+      bellO.start(bellT); bellM.start(bellT);
+      bellO.stop(bellT + 2.6); bellM.stop(bellT + 2.6);
     }
     else if (type === "alarm") {
       osc.type = "square";
@@ -130,48 +133,10 @@ function playSound(type) {
   }
 }
 
-// Loopable Ambient Synth Hum for Workout Session Focus
-function startAmbientWorkoutHum() {
-  if (state.muted) return;
-  try {
-    initAudio();
-    if (!audioCtx) return;
-    
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    
-    if (ambientOsc) {
-      stopAmbientWorkoutHum();
-    }
-    
-    ambientOsc = audioCtx.createOscillator();
-    ambientGain = audioCtx.createGain();
-    
-    ambientOsc.type = "sine";
-    ambientOsc.frequency.setValueAtTime(110, audioCtx.currentTime); // Low A2 hum
-    
-    const vol = state.volume !== undefined ? state.volume : 1.0;
-    ambientGain.gain.setValueAtTime(0.02 * vol, audioCtx.currentTime); // Very quiet
-    
-    ambientOsc.connect(ambientGain);
-    ambientGain.connect(audioCtx.destination);
-    
-    ambientOsc.start();
-  } catch (e) {
-    console.warn("Ambient hum failed", e);
-  }
-}
-
-function stopAmbientWorkoutHum() {
-  if (ambientOsc) {
-    try {
-      ambientOsc.stop();
-      ambientOsc.disconnect();
-    } catch(e) {}
-    ambientOsc = null;
-  }
-}
+// The old 110 Hz workout hum is replaced by the "trial" theme in src/music.js.
+// These stay as no-ops so existing callers keep working.
+function startAmbientWorkoutHum() {}
+function stopAmbientWorkoutHum() {}
 
 // ===== TEXT TO SPEECH NARRATOR =====
 function speakText(text) {
@@ -194,6 +159,7 @@ function changeVolume(val) {
   
   playSound("click");
   saveState();
+  if (typeof Music !== "undefined") Music.sync(0.3);
 }
 
 function toggleVoiceNarrator() {
@@ -207,169 +173,4 @@ function toggleVoiceNarrator() {
   }
 }
 
-// ===== SOUNDTRACK SEQUENCER =====
-let musicInterval = null;
-let musicStep = 0;
-let musicStyle = "none"; // "tavern" | "battle" | "none"
-
-function playPluckNode(freq, time, duration, volume) {
-  if (!audioCtx) return;
-  try {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const masterGain = audioCtx.createGain();
-    
-    const vol = state.volume !== undefined ? state.volume : 1.0;
-    masterGain.gain.setValueAtTime(vol * volume, time);
-
-    osc.connect(gain);
-    gain.connect(masterGain);
-    masterGain.connect(audioCtx.destination);
-    
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, time);
-    osc.detune.setValueAtTime((Math.random() - 0.5) * 8, time);
-    
-    gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(1.0, time + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-    
-    osc.start(time);
-    osc.stop(time + duration + 0.1);
-  } catch (e) {}
-}
-
-function playDrumThump(time, volume) {
-  if (!audioCtx) return;
-  try {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const masterGain = audioCtx.createGain();
-    
-    const vol = state.volume !== undefined ? state.volume : 1.0;
-    masterGain.gain.setValueAtTime(vol * volume, time);
-
-    osc.connect(gain);
-    gain.connect(masterGain);
-    masterGain.connect(audioCtx.destination);
-    
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(80, time);
-    osc.frequency.exponentialRampToValueAtTime(25, time + 0.18);
-    
-    gain.gain.setValueAtTime(1.0, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
-    
-    osc.start(time);
-    osc.stop(time + 0.22);
-  } catch (e) {}
-}
-
-function startMusicLoop() {
-  if (musicInterval) clearInterval(musicInterval);
-  
-  musicInterval = setInterval(() => {
-    if (state.muted || !state.musicEnabled || musicStyle === "none") return;
-    
-    try {
-      initAudio();
-      if (!audioCtx) return;
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      
-      const playTime = audioCtx.currentTime + 0.05;
-      
-      if (musicStyle === "tavern") {
-        // 4-Bar Arpeggios: A minor, D minor, G major, E minor
-        const tavernArp = [
-          // A Minor
-          110.00, 165.00, 220.00, 261.63, 220.00, 165.00, 220.00, 165.00,
-          // D Minor
-          146.83, 220.00, 293.66, 349.23, 293.66, 220.00, 293.66, 220.00,
-          // G Major
-          98.00, 146.83, 196.00, 246.94, 196.00, 146.83, 196.00, 146.83,
-          // E Minor
-          82.41, 164.81, 246.94, 329.63, 246.94, 164.81, 246.94, 164.81
-        ];
-        
-        const baseNote = tavernArp[musicStep % tavernArp.length];
-        playPluckNode(baseNote, playTime, 0.55, 0.22);
-        
-        if (musicStep % 2 === 0) {
-          const tavernMelody = [
-            329.63, 0, 392.00, 0, 440.00, 0, 493.88, 0,
-            587.33, 0, 523.25, 0, 440.00, 0, 392.00, 0
-          ];
-          const melNote = tavernMelody[(musicStep / 2) % tavernMelody.length];
-          if (melNote > 0) {
-            playPluckNode(melNote, playTime, 0.45, 0.14);
-          }
-        }
-      } 
-      else if (musicStyle === "battle") {
-        const battleBass = [
-          110.00, 110.00, 116.54, 110.00, 110.00, 116.54, 130.81, 116.54,
-          110.00, 110.00, 116.54, 110.00, 110.00, 116.54, 98.00, 87.31
-        ];
-        const drumPattern = [1, 0, 1, 1, 1, 0, 1, 1];
-        
-        if (drumPattern[musicStep % drumPattern.length]) {
-          playDrumThump(playTime, 0.22);
-        }
-        
-        const bassNote = battleBass[musicStep % battleBass.length];
-        playPluckNode(bassNote, playTime, 0.25, 0.26);
-        
-        if (musicStep % 2 === 0) {
-          const battleMelody = [
-            293.66, 311.13, 349.23, 415.30, 392.00, 349.23, 311.13, 293.66
-          ];
-          const melNote = battleMelody[(musicStep / 2) % battleMelody.length];
-          playPluckNode(melNote, playTime, 0.22, 0.16);
-        }
-      }
-      
-      musicStep++;
-    } catch (err) {
-      console.warn("Soundtrack synthesis error", err);
-    }
-  }, 280);
-}
-
-function updateMusicStyle(style) {
-  musicStyle = style;
-  musicStep = 0;
-  if (style !== "none" && state.musicEnabled && !state.muted) {
-    if (!musicInterval) {
-      startMusicLoop();
-    }
-  } else {
-    if (musicInterval) {
-      clearInterval(musicInterval);
-      musicInterval = null;
-    }
-  }
-}
-
-function toggleMusic() {
-  state.musicEnabled = !state.musicEnabled;
-  playSound("click");
-  saveState();
-  
-  const musicBtn = document.getElementById("music-toggle-btn");
-  if (musicBtn) {
-    musicBtn.innerText = state.musicEnabled ? "Enabled" : "Disabled";
-  }
-  
-  if (state.musicEnabled) {
-    initAudio();
-    if (activeWorkout) {
-      updateMusicStyle("battle");
-    } else {
-      updateMusicStyle("tavern");
-    }
-  } else {
-    updateMusicStyle("none");
-  }
-}
+// The soundtrack lives in src/music.js

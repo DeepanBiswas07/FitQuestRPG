@@ -8,16 +8,18 @@ function getRequiredXPForLevel(lvl) {
 function adjustXP(amount, category) {
   let finalAmount = amount;
   
-  // Apply passive class buffs (+10% XP for matching categories)
+  // Passive class bonus: +25% XP on the class's two branches (matches the class cards)
+  const CLASS_BRANCHES = {
+    goliath: ["push", "legs"],
+    acrobat: ["wall", "pull"],
+    monk: ["core", "mobility"]
+  };
   if (amount > 0 && category && state.class) {
-    if (state.class === "goliath" && (category === "push" || category === "legs")) {
-      finalAmount = Math.round(amount * 1.1);
-    } else if (state.class === "acrobat" && (category === "mobility" || category === "wall")) {
-      finalAmount = Math.round(amount * 1.1);
-    } else if (state.class === "monk" && category === "core") {
-      finalAmount = Math.round(amount * 1.1);
+    const branches = CLASS_BRANCHES[state.class] || [];
+    if (branches.includes(category)) {
+      finalAmount = Math.round(amount * 1.25);
     }
-    
+
     if (finalAmount > amount) {
       setTimeout(() => {
         showToast(`✨ Class Passive Bonus: +${finalAmount - amount} XP!`);
@@ -32,7 +34,12 @@ function adjustXP(amount, category) {
   
   while (state.xp >= requiredXP) {
     state.level++;
-    if (state.statPoints !== undefined) state.statPoints += 2;
+    // Stat points are granted only the first time a level is reached,
+    // so losing and regaining a level can't mint extra points
+    if (state.level > (state.peakLevel || 1)) {
+      state.statPoints = (state.statPoints || 0) + 2;
+      state.peakLevel = state.level;
+    }
     requiredXP = getRequiredXPForLevel(state.level);
     setTimeout(() => {
       playSound("levelup");
@@ -44,6 +51,7 @@ function adjustXP(amount, category) {
     state.level--;
     showToast(`Level decreased to ${state.level}`);
   }
+  return finalAmount;
 }
 
 // Allocate available stat point
@@ -105,7 +113,7 @@ function updateProfile() {
   
   const streakBadge = document.getElementById("streak-badge");
   if (streakBadge && state.streak !== undefined) {
-    streakBadge.innerText = `🔥 Streak: ${state.streak} Days`;
+    streakBadge.innerText = `Streak · ${state.streak} Days`;
   }
   
   const xpCurrent = state.xp;
@@ -121,24 +129,24 @@ function updateProfile() {
   document.getElementById("xp-next").innerText = xpNeededForCurrentLevel;
   
   let title = "Initiate";
-  let avatarEmoji = "🥉";
+  let avatarEmoji = "leaf";
   if (state.level >= 15) {
     title = "Ascended Legend";
-    avatarEmoji = "👑";
+    avatarEmoji = "crown";
   } else if (state.level >= 10) {
     title = "Calisthenics Master";
-    avatarEmoji = "💎";
+    avatarEmoji = "star";
   } else if (state.level >= 6) {
     title = "Vanguard Warrior";
-    avatarEmoji = "🥇";
+    avatarEmoji = "core";
   } else if (state.level >= 3) {
     title = "Apprentice Gladiator";
-    avatarEmoji = "🥈";
+    avatarEmoji = "moon";
   }
   document.getElementById("warrior-title").innerText = title;
-  document.getElementById("avatar-emoji").innerText = avatarEmoji;
+  document.getElementById("avatar-emoji").innerHTML = glyph(avatarEmoji);
   
-  const categories = ["push", "core", "legs", "wall", "mobility"];
+  const categories = ["push", "pull", "core", "legs", "wall", "mobility"];
   categories.forEach(cat => {
     const total = calisthenicsSkills.filter(s => s.category === cat).length;
     const mastered = calisthenicsSkills.filter(s => s.category === cat && state.mastered.includes(s.id)).length;

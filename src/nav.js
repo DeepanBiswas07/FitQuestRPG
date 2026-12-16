@@ -61,7 +61,11 @@ function toggleMute() {
   state.muted = !state.muted;
   const btn = document.getElementById("sound-toggle");
   if (btn) {
-    btn.innerText = state.muted ? "🔇" : "🔊";
+    btn.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#g-${state.muted ? "mute" : "sound"}"></use></svg>`;
+  }
+  if (typeof Music !== "undefined") {
+    if (!state.muted) initAudio();
+    Music.sync(0.6);
   }
   if (state.muted) {
     if (typeof stopAmbientWorkoutHum === "function") stopAmbientWorkoutHum();
@@ -78,13 +82,13 @@ function toggleMute() {
 function populateModalData(skill, skillId) {
   activeModalSkillId = skillId;
   
-  document.getElementById("modal-icon").innerText = getSkillEmoji(skill);
+  document.getElementById("modal-icon").innerHTML = getSkillGlyph(skill);
   document.getElementById("modal-title").innerText = skill.name;
   document.getElementById("modal-category").innerText = `${skill.category.toUpperCase()} BRANCH`;
   document.getElementById("modal-tier-badge").innerText = `Tier ${"I".repeat(skill.tier)}`;
   document.getElementById("modal-desc").innerText = skill.desc;
   document.getElementById("modal-xp").innerText = `+${skill.xp} XP`;
-  document.getElementById("modal-difficulty").innerText = "⭐".repeat(skill.difficulty);
+  document.getElementById("modal-difficulty").innerText = "✦".repeat(skill.difficulty);
   document.getElementById("modal-target").innerText = skill.target;
   
   const howList = document.getElementById("modal-how");
@@ -106,7 +110,7 @@ function populateModalData(skill, skillId) {
       if (prereq) {
         const tag = document.createElement("span");
         tag.className = "prereq-tag";
-        tag.innerText = `${getSkillEmoji(prereq)} ${prereq.name}`;
+        tag.innerHTML = `${getSkillGlyph(prereq)} ${prereq.name}`;
         tag.onclick = () => openModal(prereq.id);
         prereqsList.appendChild(tag);
       }
@@ -125,7 +129,7 @@ function populateModalData(skill, skillId) {
     unlocks.forEach(unlock => {
       const tag = document.createElement("span");
       tag.className = "unlock-tag";
-      tag.innerText = `${getSkillEmoji(unlock)} ${unlock.name}`;
+      tag.innerHTML = `${getSkillGlyph(unlock)} ${unlock.name}`;
       tag.onclick = () => openModal(unlock.id);
       unlocksList.appendChild(tag);
     });
@@ -149,7 +153,7 @@ function populateModalData(skill, skillId) {
         const tag = document.createElement("span");
         tag.className = "unlock-tag";
         tag.style.cursor = "pointer";
-        tag.innerText = `${getSkillEmoji(s)} ${s.name}`;
+        tag.innerHTML = `${getSkillGlyph(s)} ${s.name}`;
         tag.onclick = () => openModal(s.id);
         suggestList.appendChild(tag);
       });
@@ -329,9 +333,12 @@ function toggleMaster() {
   const index = state.mastered.indexOf(id);
   if (index > -1) {
     state.mastered.splice(index, 1);
-    adjustXP(-skill.xp, skill.category);
+    // Refund exactly what was awarded (runes and class bonus included) so toggling can't farm XP
+    const awarded = state.masteryXp && state.masteryXp[id] !== undefined ? state.masteryXp[id] : skill.xp;
+    if (state.masteryXp) delete state.masteryXp[id];
+    adjustXP(-awarded, skill.category);
     playSound("click");
-    showToast(`Removed mastery: -${skill.xp} XP`);
+    showToast(`Removed mastery: -${awarded} XP`);
   } else {
     state.mastered.push(id);
     
@@ -346,7 +353,9 @@ function toggleMaster() {
     else if (rune === "weight") mult = 2.0;
     
     const finalXp = Math.round(skill.xp * mult);
-    adjustXP(finalXp, skill.category);
+    const awarded = adjustXP(finalXp, skill.category);
+    if (!state.masteryXp) state.masteryXp = {};
+    state.masteryXp[id] = awarded;
     triggerXpPopup(finalXp);
     playSound("levelup");
     showToast(`Mastered: +${finalXp} XP!`);

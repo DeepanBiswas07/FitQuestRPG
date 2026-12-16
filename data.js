@@ -82,7 +82,7 @@ const calisthenicsSkills = [
     id: "push_14", name: "Straddle Planche Hold", category: "push", tier: 4, xp: 700, difficulty: 4,
     target: "Shoulders, Lower Back, Glutes", desc: "Floating parallel to the floor with legs spread wide.",
     howTo: ["Enter tuck planche, lean further forward.", "Extend legs out wide to the sides.", "Keep hips level with shoulders.", "Hold for 3-5 seconds."],
-    prereqs: ["push_10"], boss: false, env: "floor"
+    prereqs: ["push_25"], boss: false, env: "floor"
   },
   {
     id: "push_15", name: "Full Planche Hold", category: "push", tier: 5, xp: 900, difficulty: 5,
@@ -100,7 +100,7 @@ const calisthenicsSkills = [
     id: "push_17", name: "Clapping Push-up", category: "push", tier: 3, xp: 480, difficulty: 3,
     target: "Chest, Shoulders, Explosive Power", desc: "Exploding off the floor and clapping hands in mid-air.",
     howTo: ["Lower to floor in push-up stance.", "Push up explosively, launching torso into air.", "Clap hands quickly under chest.", "Land with bent elbows to absorb impact."],
-    prereqs: ["push_5"], boss: false, env: "floor"
+    prereqs: ["push_6"], boss: false, env: "floor"
   },
   {
     id: "push_18", name: "Ring Archer Push-up", category: "push", tier: 4, xp: 750, difficulty: 4,
@@ -213,10 +213,10 @@ const calisthenicsSkills = [
     prereqs: ["core_9"], boss: false, env: "rings"
   },
   {
-    id: "core_16", name: "Gymnastic Ring Muscle Up", category: "core", tier: 5, xp: 1200, difficulty: 5,
+    id: "core_16", name: "Gymnastic Ring Muscle Up", category: "pull", tier: 5, xp: 1200, difficulty: 5,
     target: "Lats, Chest, Shoulders, Triceps, Grip", desc: "BOSS SKILL. Pulling and pressing from hang to support on rings.",
     howTo: ["Hang from rings with false grip.", "Pull chest to rings, transition shoulders forward.", "Press up into full ring support.", "Lock out rings at the top."],
-    prereqs: ["core_15", "core_13"], boss: true, env: "rings"
+    prereqs: ["pull_15", "push_12"], boss: true, env: "rings"
   },
   {
     id: "core_17", name: "Hollow Body Rock", category: "core", tier: 1, xp: 170, difficulty: 1,
@@ -237,10 +237,10 @@ const calisthenicsSkills = [
     prereqs: ["core_14"], boss: false, env: "furniture"
   },
   {
-    id: "core_20", name: "Bar Muscle Up", category: "core", tier: 5, xp: 1400, difficulty: 5,
+    id: "core_20", name: "Bar Muscle Up", category: "pull", tier: 5, xp: 1400, difficulty: 5,
     target: "Lats, Triceps, Chest, Shoulders", desc: "BOSS SKILL. Explosive pull-up transitioning into bar dip support.",
     howTo: ["Hang from bar, pull up explosively.", "Lean chest over bar at peak of pull.", "Transition grip, push up to lockout.", "Lock out arms at top of bar."],
-    prereqs: ["core_13"], boss: true, env: "bar"
+    prereqs: ["pull_13", "push_10"], boss: true, env: "bar"
   },
 
   // ==================== LEGS BRANCH (20 skills) ====================
@@ -326,13 +326,13 @@ const calisthenicsSkills = [
     id: "legs_14", name: "Elevated Shrimp Squat", category: "legs", tier: 4, xp: 700, difficulty: 4,
     target: "Quads, Glutes, Ankles", desc: "Standing on low step to allow bent knee to drop deeper than foot level.",
     howTo: ["Stand on low step/ledge.", "Hold back foot, squat down.", "Lower back knee below standing foot level.", "Drive back up to top."],
-    prereqs: ["legs_11"], boss: false, env: "furniture"
+    prereqs: ["legs_13"], boss: false, env: "furniture"
   },
   {
     id: "legs_15", name: "Nordic Curl (Negatives)", category: "legs", tier: 5, xp: 900, difficulty: 5,
     target: "Hamstrings, Knees", desc: "Slow eccentric fall to floor with heels anchored.",
     howTo: ["Kneel, anchor heels under sofa/wall lip.", "Lower torso slowly to floor (5-6s count).", "Keep hips locked straight.", "Catch yourself on hands, push back."],
-    prereqs: ["legs_12"], boss: false, env: "furniture"
+    prereqs: ["legs_19"], boss: false, env: "furniture"
   },
   {
     id: "legs_16", name: "Full Nordic Curl", category: "legs", tier: 5, xp: 1200, difficulty: 5,
@@ -356,13 +356,13 @@ const calisthenicsSkills = [
     id: "legs_19", name: "Nordic Curl (Tucked/Hip-bent)", category: "legs", tier: 4, xp: 750, difficulty: 4,
     target: "Hamstrings, Knees, Lower Back", desc: "Nordic curl with hips bent 45 degrees to scale load.",
     howTo: ["Kneel, anchor heels firmly.", "Bend hips 45 degrees forward.", "Lower chest to floor using hamstrings.", "Pull back up, maintaining hip angle."],
-    prereqs: ["legs_15"], boss: false, env: "furniture"
+    prereqs: ["legs_11"], boss: false, env: "furniture"
   },
   {
     id: "legs_20", name: "Pistol Squat Jump", category: "legs", tier: 5, xp: 1300, difficulty: 5,
     target: "Quads, Glutes, Calf, Explosive Power", desc: "ULTIMATE CHAMPION SKILL. Exploding into jump at top of pistol squat.",
     howTo: ["Perform full deep pistol squat.", "Drive up explosively from bottom.", "Launch standing foot off ground.", "Land softly, absorbing impact on leg."],
-    prereqs: ["legs_10"], boss: true, env: "floor"
+    prereqs: ["legs_10", "legs_23"], boss: true, env: "floor"
   },
 
   // ==================== WALL BRANCH (20 skills) ====================
@@ -400,7 +400,7 @@ const calisthenicsSkills = [
     id: "wall_6", name: "Wall HS Push-up (Negative)", category: "wall", tier: 2, xp: 220, difficulty: 2,
     target: "Shoulders, Triceps, Wrists", desc: "Slow lowering phase from wall handstand.",
     howTo: ["Kick up to wall handstand.", "Lower head slowly to floor (3-4s count).", "Keep elbows tucked forward (not flared).", "Step down, repeat next rep."],
-    prereqs: ["wall_5"], boss: false, env: "wall"
+    prereqs: ["wall_5", "push_22"], boss: false, env: "wall"
   },
   {
     id: "wall_7", name: "Wall HS Push-up (Partial)", category: "wall", tier: 2, xp: 240, difficulty: 2,
@@ -418,7 +418,7 @@ const calisthenicsSkills = [
     id: "wall_9", name: "Crow Pose (Bakasana)", category: "wall", tier: 3, xp: 400, difficulty: 3,
     target: "Wrists, Core, Balance, Hip Flexors", desc: "Balancing knees on back of triceps, feet off floor.",
     howTo: ["Squat, hands flat on floor.", "Place knees high on back of triceps.", "Lean forward, shifting weight to hands.", "Float feet off floor, balance on hands."],
-    prereqs: ["wall_1"], boss: false, env: "floor"
+    prereqs: ["wall_21"], boss: false, env: "floor"
   },
   {
     id: "wall_10", name: "Crane Pose (Straight-Arm)", category: "wall", tier: 3, xp: 420, difficulty: 3,
@@ -631,7 +631,7 @@ const calisthenicsSkills = [
     id: "pull_4", name: "Pull-up (Negative)", category: "pull", tier: 1, xp: 160, difficulty: 1,
     target: "Lats, Upper Back, Grip", desc: "Slow eccentrics using overhand grip to prepare for full pull-ups.",
     howTo: ["Jump to top position, chin over bar.", "Grip overhand (palms facing away).", "Lower down under strict control over 6-8 seconds.", "Perform a dead hang at bottom briefly."],
-    prereqs: ["pull_3"], boss: false, env: "bar"
+    prereqs: ["pull_3", "pull_21"], boss: false, env: "bar"
   },
   {
     id: "pull_5", name: "Chin-up", category: "pull", tier: 2, xp: 200, difficulty: 2,
@@ -679,7 +679,7 @@ const calisthenicsSkills = [
     id: "pull_12", name: "Tuck Front Lever Row", category: "pull", tier: 3, xp: 480, difficulty: 3,
     target: "Lats, Upper Back, Rear Delts, Core", desc: "Rowing reps while suspended horizontally in a tucked lever.",
     howTo: ["Enter tuck front lever under bar.", "Pull hips to bar, keeping body horizontal.", "Squeeze scapulae at peak of contraction.", "Lower under control back to lever hang."],
-    prereqs: ["pull_9"], boss: false, env: "bar"
+    prereqs: ["pull_9", "core_10"], boss: false, env: "bar"
   },
   {
     id: "pull_13", name: "Explosive Chest-to-Bar Pull-up", category: "pull", tier: 4, xp: 600, difficulty: 4,
@@ -688,7 +688,7 @@ const calisthenicsSkills = [
     prereqs: ["pull_6"], boss: false, env: "bar"
   },
   {
-    id: "pull_14", name: "Gymnastic Ring Row", category: "pull", tier: 4, xp: 650, difficulty: 4,
+    id: "pull_14", name: "Gymnastic Ring Row", category: "pull", tier: 2, xp: 230, difficulty: 2,
     target: "Upper Back, Lats, Stabilizers", desc: "Rowing on unstable rings, adding rotation for shoulder health.",
     howTo: ["Set rings to waist height, lie under them.", "Grip rings, pull chest to hands.", "Rotate palms from facing feet to facing each other at top.", "Keep core locked straight."],
     prereqs: ["pull_2"], boss: false, env: "rings"
@@ -703,7 +703,7 @@ const calisthenicsSkills = [
     id: "pull_16", name: "Advanced Tuck Front Lever Row", category: "pull", tier: 4, xp: 750, difficulty: 4,
     target: "Lats, Upper Back, Lower Back, Core", desc: "Horizontal rows with flat back and knees at 90 degrees.",
     howTo: ["Establish advanced tuck front lever.", "Pull bar to stomach, keeping back flat.", "Control descent, maintaining knee position.", "Arms fully straight at bottom."],
-    prereqs: ["pull_12"], boss: false, env: "bar"
+    prereqs: ["pull_12", "core_11"], boss: false, env: "bar"
   },
   {
     id: "pull_17", name: "One-Arm Chin-up (Negative)", category: "pull", tier: 5, xp: 900, difficulty: 5,
@@ -715,7 +715,7 @@ const calisthenicsSkills = [
     id: "pull_18", name: "Straddle Front Lever Row", category: "pull", tier: 5, xp: 1200, difficulty: 5,
     target: "Lats, Upper Back, Glutes, Hamstrings", desc: "BOSS SKILL. Rowing reps while floating horizontal with legs spread.",
     howTo: ["Enter straddle front lever.", "Pull bar to mid-torso, keeping hips high.", "Perform row under control, squeeze back.", "Lower back to static straddle lever."],
-    prereqs: ["pull_16"], boss: true, env: "bar"
+    prereqs: ["pull_16", "core_12"], boss: true, env: "bar"
   },
   {
     id: "pull_19", name: "One-Arm Chin-up", category: "pull", tier: 5, xp: 1300, difficulty: 5,
@@ -728,6 +728,239 @@ const calisthenicsSkills = [
     target: "Unilateral Lats, Upper Back, Core, Grip", desc: "ULTIMATE CHAMPION SKILL. Pulling chin over bar with single overhand grip.",
     howTo: ["Hang from bar with one hand, overhand grip.", "Pull body up strictly, avoiding body spin.", "Clear bar with chin.", "Lower slowly to dead hang, packing shoulder."],
     prereqs: ["pull_19"], boss: true, env: "bar"
+  },
+  // ==================== EXPANSION: missing progressions ====================
+  // Planche line (push)
+  {
+    id: "push_21", name: "Planche Lean", category: "push", tier: 2, xp: 280, difficulty: 2,
+    target: "Front Delts, Wrists, Core", desc: "Leaning the shoulders past the hands in a push-up position — the first step of the planche line.",
+    howTo: ["Start in a high plank with fingers turned slightly out.", "Protract the shoulders and lock the elbows.", "Shift your shoulders forward past your wrists.", "Keep a hollow body and breathe through the position."],
+    prereqs: ["push_5"], boss: false, env: "floor"
+  },
+  {
+    id: "push_22", name: "Pike Push-up", category: "push", tier: 2, xp: 210, difficulty: 2,
+    target: "Shoulders, Triceps, Upper Chest", desc: "Hips high in an inverted V to press vertically — the bridge to handstand push-ups.",
+    howTo: ["From a push-up, walk your feet in and lift your hips high.", "Keep legs straight and head between the arms.", "Lower the crown of your head toward the floor in front of your hands.", "Press back up until the arms lock out."],
+    prereqs: ["push_5", "wall_1"], boss: false, env: "floor"
+  },
+  {
+    id: "push_23", name: "Pseudo Planche Push-up", category: "push", tier: 3, xp: 460, difficulty: 3,
+    target: "Front Delts, Chest, Biceps Tendons", desc: "Push-ups with hands by the hips and the body leaning forward.",
+    howTo: ["Place hands beside your waist, fingers turned out or back.", "Lean forward until shoulders are well past the hands.", "Lower while keeping the lean and a tight hollow body.", "Press back up without losing the forward lean."],
+    prereqs: ["push_21", "push_8"], boss: false, env: "floor"
+  },
+  {
+    id: "push_24", name: "Tuck Planche Hold", category: "push", tier: 3, xp: 490, difficulty: 3,
+    target: "Front Delts, Serratus, Core", desc: "Balancing on straight arms with knees tucked to the chest and feet off the floor.",
+    howTo: ["Squat down and place hands beside your feet.", "Lean forward, round the upper back and push the floor away.", "Lift both feet, pulling knees to chest.", "Hold with straight arms and hips at shoulder height."],
+    prereqs: ["push_21", "push_10"], boss: false, env: "floor"
+  },
+  {
+    id: "push_25", name: "Advanced Tuck Planche", category: "push", tier: 4, xp: 680, difficulty: 4,
+    target: "Front Delts, Lower Back, Core", desc: "Tuck planche with a flat back and hips raised level with the shoulders.",
+    howTo: ["Enter a tuck planche.", "Open the hip angle so the back becomes flat.", "Keep knees tucked under the hips, not the chest.", "Hold while protracting hard through the shoulders."],
+    prereqs: ["push_24"], boss: false, env: "floor"
+  },
+
+  // Pulling basics and the back lever line
+  {
+    id: "pull_21", name: "Scapular Pull-up", category: "pull", tier: 1, xp: 130, difficulty: 1,
+    target: "Lower Traps, Lats, Scapula", desc: "Pulling from a dead hang using only the shoulder blades — the start of every pull-up.",
+    howTo: ["Hang from the bar with straight arms.", "Pull your shoulder blades down and back without bending the elbows.", "Pause for a second at the top.", "Lower slowly back to a full hang."],
+    prereqs: ["core_2"], boss: false, env: "bar"
+  },
+  {
+    id: "pull_22", name: "Table Inverted Row", category: "pull", tier: 1, xp: 110, difficulty: 1,
+    target: "Upper Back, Lats, Biceps", desc: "A row under a sturdy table — real pulling work with no bar at home.",
+    howTo: ["Lie under a sturdy table and grip its edge shoulder-width apart.", "Brace your body straight from heels to head.", "Pull your chest to the table edge.", "Lower under control to straight arms."],
+    prereqs: [], boss: false, env: "furniture"
+  },
+  {
+    id: "pull_23", name: "Skin the Cat", category: "pull", tier: 3, xp: 430, difficulty: 3,
+    target: "Shoulders, Lats, Core, Mobility", desc: "Rotating backwards through the arms into a hang behind you and back again.",
+    howTo: ["Hang from the bar and tuck your knees to your chest.", "Rotate backwards, passing your legs through your arms.", "Lower slowly into a German hang with feet toward the floor.", "Reverse the motion back to a hang."],
+    prereqs: ["pull_6", "core_6"], boss: false, env: "bar"
+  },
+  {
+    id: "pull_24", name: "Tuck Back Lever", category: "pull", tier: 3, xp: 470, difficulty: 3,
+    target: "Lats, Biceps, Chest, Shoulders", desc: "Hanging face-down and level with knees tucked, arms straight behind you.",
+    howTo: ["From skin the cat, stop when your back faces the ceiling.", "Keep knees tucked and arms straight.", "Bring hips level with shoulders.", "Hold, then return the way you came."],
+    prereqs: ["pull_23"], boss: false, env: "bar"
+  },
+  {
+    id: "pull_25", name: "Straddle Back Lever", category: "pull", tier: 4, xp: 700, difficulty: 4,
+    target: "Lats, Biceps Tendons, Glutes, Core", desc: "Back lever with straight legs spread wide to shorten the lever.",
+    howTo: ["Enter a tuck back lever.", "Extend both legs out to a wide straddle.", "Squeeze glutes so the body forms one line.", "Hold level, then retract into the tuck."],
+    prereqs: ["pull_24"], boss: false, env: "bar"
+  },
+  {
+    id: "pull_26", name: "Full Back Lever", category: "pull", tier: 5, xp: 1100, difficulty: 5,
+    target: "Lats, Biceps, Chest, Full Body Tension", desc: "BOSS SKILL. A rigid, horizontal face-down body held from straight arms.",
+    howTo: ["Enter from a straddle back lever.", "Bring the legs together, toes pointed.", "Hold the whole body level and rigid.", "Exit under control through skin the cat."],
+    prereqs: ["pull_25"], boss: true, env: "bar"
+  },
+  {
+    id: "pull_27", name: "Typewriter Pull-up", category: "pull", tier: 4, xp: 720, difficulty: 4,
+    target: "Lats, Biceps, Unilateral Strength", desc: "Pulling up, then sliding side to side along the bar at the top.",
+    howTo: ["Take a wide overhand grip.", "Pull up until your chin clears the bar.", "Shift toward one hand, then across to the other.", "Lower under control from the centre."],
+    prereqs: ["pull_10"], boss: false, env: "bar"
+  },
+
+  // Core foundations and the human flag
+  {
+    id: "core_21", name: "Dead Bug", category: "core", tier: 1, xp: 110, difficulty: 1,
+    target: "Deep Abs, Hip Flexors", desc: "Opposite arm and leg reaches on your back, keeping the lower back pinned down.",
+    howTo: ["Lie on your back, arms up, knees bent at 90 degrees.", "Press your lower back into the floor.", "Extend one arm and the opposite leg slowly.", "Return and switch sides without arching."],
+    prereqs: [], boss: false, env: "floor"
+  },
+  {
+    id: "core_22", name: "Side Plank", category: "core", tier: 1, xp: 150, difficulty: 1,
+    target: "Obliques, Glute Medius, Shoulders", desc: "Holding the body sideways on one forearm in a straight line.",
+    howTo: ["Lie on your side with the elbow under the shoulder.", "Stack your feet and lift your hips.", "Keep head, hips and heels in one line.", "Hold, then switch sides."],
+    prereqs: ["core_3"], boss: false, env: "floor"
+  },
+  {
+    id: "core_23", name: "V-Up", category: "core", tier: 2, xp: 250, difficulty: 2,
+    target: "Rectus Abdominis, Hip Flexors", desc: "Folding from a hollow body so hands and feet meet above the hips.",
+    howTo: ["Lie in a hollow body position, arms overhead.", "Lift arms and straight legs together.", "Touch your toes above your hips.", "Lower slowly back to the hollow."],
+    prereqs: ["core_4"], boss: false, env: "floor"
+  },
+  {
+    id: "core_24", name: "Toes-to-Bar", category: "core", tier: 3, xp: 440, difficulty: 3,
+    target: "Abs, Lats, Hip Flexors, Grip", desc: "Raising straight legs from a hang until the toes touch the bar.",
+    howTo: ["Hang from the bar with active shoulders.", "Press the bar down slightly with straight arms.", "Lift straight legs until the toes touch the bar.", "Lower slowly without swinging."],
+    prereqs: ["core_6"], boss: false, env: "bar"
+  },
+  {
+    id: "core_25", name: "Tuck Human Flag", category: "core", tier: 4, xp: 680, difficulty: 4,
+    target: "Obliques, Lats, Shoulders", desc: "Holding the body sideways off a vertical pole with knees tucked.",
+    howTo: ["Grip a sturdy vertical pole, top hand overhand, bottom hand underhand.", "Lock the bottom arm and pull with the top arm.", "Jump the hips up beside the pole, knees tucked.", "Hold level, then lower with control."],
+    prereqs: ["core_22", "pull_6"], boss: false, env: "bar"
+  },
+  {
+    id: "core_26", name: "Full Human Flag", category: "core", tier: 5, xp: 1400, difficulty: 5,
+    target: "Obliques, Lats, Shoulders, Full Body", desc: "BOSS SKILL. A body held straight out sideways from a pole like a flag.",
+    howTo: ["Set the grip as for the tuck flag.", "Lift into a tuck flag, then extend both legs.", "Keep the body straight and level with the floor.", "Hold, then bring the legs down under control."],
+    prereqs: ["core_25"], boss: true, env: "bar"
+  },
+
+  // Legs: posterior chain and power
+  {
+    id: "legs_21", name: "Glute Bridge", category: "legs", tier: 1, xp: 110, difficulty: 1,
+    target: "Glutes, Hamstrings", desc: "Driving the hips up from the floor to wake up the posterior chain.",
+    howTo: ["Lie on your back, knees bent, feet flat.", "Brace your abs and press through your heels.", "Lift hips until knees, hips and shoulders line up.", "Squeeze glutes at the top, then lower."],
+    prereqs: [], boss: false, env: "floor"
+  },
+  {
+    id: "legs_22", name: "Single-Leg Glute Bridge", category: "legs", tier: 1, xp: 150, difficulty: 1,
+    target: "Glutes, Hamstrings, Hip Stability", desc: "The glute bridge on one leg, keeping the hips level.",
+    howTo: ["Set up as for a glute bridge.", "Lift one foot and extend that leg.", "Drive up through the planted heel.", "Keep the pelvis level throughout."],
+    prereqs: ["legs_21"], boss: false, env: "floor"
+  },
+  {
+    id: "legs_23", name: "Jump Squat", category: "legs", tier: 2, xp: 230, difficulty: 2,
+    target: "Quads, Glutes, Calves, Power", desc: "Exploding out of a squat into a jump and landing softly.",
+    howTo: ["Squat to parallel with chest up.", "Drive through the whole foot and jump.", "Land softly on the balls of the feet.", "Sink straight into the next rep."],
+    prereqs: ["legs_2"], boss: false, env: "floor"
+  },
+  {
+    id: "legs_24", name: "Single-Leg Calf Raise", category: "legs", tier: 2, xp: 210, difficulty: 2,
+    target: "Calves, Ankles, Balance", desc: "Full-range calf raises on one leg, fingertips on a wall for balance.",
+    howTo: ["Stand on one foot, ideally on a step edge.", "Touch the wall lightly for balance.", "Rise as high as possible onto the toes.", "Lower slowly into a full stretch."],
+    prereqs: ["legs_2"], boss: false, env: "wall"
+  },
+  {
+    id: "legs_25", name: "Single-Leg Romanian Deadlift", category: "legs", tier: 2, xp: 270, difficulty: 2,
+    target: "Hamstrings, Glutes, Balance", desc: "Hinging forward on one leg with a flat back.",
+    howTo: ["Stand on one leg, slight bend in the knee.", "Hinge at the hip, reaching the free leg back.", "Lower until the torso is near parallel.", "Drive the hips forward to stand tall."],
+    prereqs: ["legs_22"], boss: false, env: "floor"
+  },
+  {
+    id: "legs_26", name: "Skater Squat", category: "legs", tier: 3, xp: 470, difficulty: 3,
+    target: "Quads, Glutes, Knee Control", desc: "A single-leg squat with the free knee lowering behind you to touch the floor.",
+    howTo: ["Stand on one leg, the other bent behind you.", "Reach your arms forward for balance.", "Lower until the back knee touches the floor.", "Stand up without the back foot touching down."],
+    prereqs: ["legs_6", "legs_25"], boss: false, env: "floor"
+  },
+
+  // Hand balancing foundations
+  {
+    id: "wall_21", name: "Frog Stand", category: "wall", tier: 1, xp: 150, difficulty: 1,
+    target: "Wrists, Shoulders, Balance", desc: "Balancing on the hands with knees resting on the elbows — the first arm balance.",
+    howTo: ["Squat and place hands flat, shoulder-width apart.", "Rest your knees on the backs of your elbows.", "Lean forward until your feet float.", "Look slightly ahead and hold."],
+    prereqs: ["wall_1"], boss: false, env: "floor"
+  },
+  {
+    id: "wall_22", name: "Tripod Headstand", category: "wall", tier: 2, xp: 230, difficulty: 2,
+    target: "Shoulders, Neck, Core, Balance", desc: "An inverted balance on the head and hands, legs stacked overhead.",
+    howTo: ["Make a triangle with your hands and the crown of your head.", "Walk your feet in and rest your knees on your elbows.", "Lift the legs slowly until straight overhead.", "Push through the hands to keep weight off the neck."],
+    prereqs: ["wall_21"], boss: false, env: "floor"
+  },
+  {
+    id: "wall_23", name: "Elbow Lever", category: "wall", tier: 2, xp: 260, difficulty: 2,
+    target: "Wrists, Forearms, Core, Balance", desc: "Balancing the body horizontally on elbows tucked into the hips.",
+    howTo: ["Kneel and place hands with fingers pointing back.", "Tuck your elbows into your hips.", "Lean forward and extend the legs behind you.", "Balance level with the floor."],
+    prereqs: ["wall_21"], boss: false, env: "floor"
+  },
+  {
+    id: "wall_24", name: "Handstand Walk", category: "wall", tier: 4, xp: 720, difficulty: 4,
+    target: "Shoulders, Wrists, Balance", desc: "Walking on your hands with control over a set distance.",
+    howTo: ["Kick up to a freestanding handstand.", "Let the body tip slightly forward.", "Take small, quick steps with the hands to follow it.", "Stop by returning to a stacked hold."],
+    prereqs: ["wall_12"], boss: false, env: "floor"
+  },
+
+  // Mobility: front splits, shoulders and compression
+  {
+    id: "mobility_21", name: "Hip 90/90 Switches", category: "mobility", tier: 1, xp: 130, difficulty: 1,
+    target: "Hip Rotators, Glutes", desc: "Rotating both knees side to side while seated to open the hips.",
+    howTo: ["Sit with both knees bent at 90 degrees to one side.", "Sit tall through the spine.", "Rotate both knees to the other side.", "Move slowly; use hands behind you if needed."],
+    prereqs: [], boss: false, env: "floor"
+  },
+  {
+    id: "mobility_22", name: "Jefferson Curl", category: "mobility", tier: 2, xp: 270, difficulty: 2,
+    target: "Hamstrings, Spine, Posterior Chain", desc: "Rolling down through the spine one segment at a time from a step.",
+    howTo: ["Stand on a low step with legs straight.", "Tuck the chin and roll down vertebra by vertebra.", "Let the hands reach past your toes.", "Roll back up slowly, head last."],
+    prereqs: ["mobility_7"], boss: false, env: "furniture"
+  },
+  {
+    id: "mobility_23", name: "Half Split Hold", category: "mobility", tier: 3, xp: 440, difficulty: 3,
+    target: "Hamstrings, Calves", desc: "Kneeling with the front leg straight, folding forward toward the split.",
+    howTo: ["Kneel on one knee, front leg straight, heel down.", "Square the hips and keep the back long.", "Fold forward from the hips.", "Hold and breathe, then switch legs."],
+    prereqs: ["mobility_9"], boss: false, env: "floor"
+  },
+  {
+    id: "mobility_24", name: "Assisted Front Split", category: "mobility", tier: 4, xp: 680, difficulty: 4,
+    target: "Hamstrings, Hip Flexors, Groin", desc: "Sliding into a front split with yoga blocks or books under the hands.",
+    howTo: ["Start in a low lunge with blocks at your sides.", "Slide the front heel forward and back knee back.", "Lower as far as control allows, square hips.", "Hold, then switch legs."],
+    prereqs: ["mobility_23"], boss: false, env: "floor"
+  },
+  {
+    id: "mobility_25", name: "Full Front Splits", category: "mobility", tier: 5, xp: 1150, difficulty: 5,
+    target: "Hamstrings, Hip Flexors, Full Hip Range", desc: "BOSS SKILL. Hips flat on the floor with legs fully split front and back.",
+    howTo: ["Warm up thoroughly with lunges and half splits.", "Slide into the assisted split.", "Remove support and lower the hips to the floor.", "Hold with square hips, then switch legs."],
+    prereqs: ["mobility_24"], boss: true, env: "floor"
+  },
+  {
+    id: "mobility_26", name: "German Hang", category: "mobility", tier: 3, xp: 430, difficulty: 3,
+    target: "Shoulder Extension, Chest, Biceps", desc: "Hanging with the arms behind you to open the shoulders.",
+    howTo: ["Rotate through skin the cat until feet point down.", "Relax the shoulders into the stretch.", "Keep the feet close to the floor at first.", "Hold briefly and return the way you came."],
+    prereqs: ["pull_23"], boss: false, env: "bar"
+  },
+  {
+    id: "mobility_27", name: "Pike Compression Lifts", category: "mobility", tier: 3, xp: 450, difficulty: 3,
+    target: "Hip Flexors, Lower Abs, Hamstrings", desc: "Seated in a pike, lifting both heels from the floor with active flexibility.",
+    howTo: ["Sit with legs together and straight.", "Place hands beside the knees.", "Lift both heels by pulling the legs toward you.", "Hold briefly, lower, repeat."],
+    prereqs: ["mobility_7", "core_8"], boss: false, env: "floor"
   }
 ];
 
+// Static holds are timed in the Workout Forge instead of counted in reps
+const HOLD_SKILL_IDS = new Set([
+  "core_1", "core_2", "core_3", "core_4", "core_7", "core_8", "core_9", "core_10", "core_11", "core_12",
+  "core_13", "core_14", "core_15", "core_22", "core_25", "core_26",
+  "push_14", "push_15", "push_19", "push_20", "push_21", "push_24", "push_25",
+  "pull_24", "pull_25", "pull_26",
+  "wall_1", "wall_2", "wall_5", "wall_9", "wall_10", "wall_12", "wall_15", "wall_16", "wall_21", "wall_22", "wall_23",
+  "mobility_4", "mobility_6", "mobility_10", "mobility_12", "mobility_13", "mobility_14", "mobility_16",
+  "mobility_18", "mobility_20", "mobility_23", "mobility_24", "mobility_25", "mobility_26"
+]);
+calisthenicsSkills.forEach(skill => { skill.hold = HOLD_SKILL_IDS.has(skill.id); });

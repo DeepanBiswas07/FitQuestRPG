@@ -13,32 +13,32 @@ Welcome to the ultimate bodyweight training adventure. **FitQuestRPG** turns you
 Before starting your journey, select a class. Your choice defines your character's focus and grants permanent bonuses:
 
 *   **🔴 Goliath (The Juggernaut)**  
-    *Focused on raw, heavy crushing power.* Masters push-ups, dips, and heavy pulling movements.  
-    *Class Buff:* **+100% Strength XP Bonus**.
+    *Raw pushing and leg power.* Masters push-ups, dips, squats and pistols.  
+    *Class Buff:* **+25% XP on Push & Legs skills**.
 *   **🔵 Acrobat (The Ninja)**  
-    *Focused on speed, dynamic control, and gravity-defying levers.* Masters pull-ups, rows, and explosive progressions.  
-    *Class Buff:* **+100% Agility XP Bonus**.
+    *Gravity-defying control.* Masters handstands, pull-ups and levers.  
+    *Class Buff:* **+25% XP on Wall & Pull skills**.
 *   **🟣 Monk (The Sage)**  
-    *Focused on static holds, hand balancing, and absolute coordination.* Masters crow stands, handstands, and deep flexibility.  
-    *Class Buff:* **+100% Balance XP Bonus**.
+    *Core control and deep flexibility.* Masters L-sits, compression and splits.  
+    *Class Buff:* **+25% XP on Core & Mobility skills**.
 
 ---
 
-## 🌲 The Skill Tree (100+ Masteries)
+## 🌲 The Skill Tree (155 Skills)
 
 Map out your training across **6 progressive branches** spanning **5 Tiers of Difficulty** (from Initiate Tier I to Legend Tier V):
 
-1.  **Push**: Tame vertical and horizontal pushing, progressing to the legendary One-Arm Push-up.
-2.  **Pull**: Scale vertical cliffs by mastering rows, pull-ups, and the ultimate Front Lever.
-3.  **Core**: Build a core of solid iron with L-Sits, Dragon Flags, and Ab Wheel rollouts.
-4.  **Legs**: Develop explosive lower body power from standard squats up to Pistol and Shrimp squats.
-5.  **Wall**: Master handstands, handstand pushups, and vertical wall walks.
-6.  **Mobility**: Unlock your range of motion, thaw frozen joints, and prepare your body for splits.
+1.  **Push**: Tame vertical and horizontal pushing, through the planche line (lean → tuck → straddle → full) to the legendary One-Arm Push-up.
+2.  **Pull**: Scale vertical cliffs by mastering rows, pull-ups, and muscle-ups, the back lever and the One-Arm Pull-up.
+3.  **Core**: Build a core of solid iron with L-Sits, Dragon Flags, the Front Lever and the Human Flag.
+4.  **Legs**: Develop explosive lower body power from standard squats up to Pistol, Shrimp and Nordic curls.
+5.  **Wall**: From frog stands and headstands to freestanding handstands, handstand walks and one-arm handstands.
+6.  **Mobility**: Unlock your range of motion, thaw frozen joints, and work toward front and middle splits.
 
 ### ⚡ Glowing Pathing
 Unlock pre-requisite skills to see energy lines flow on your tree:
-*   **Sapphire Flow 🌊**: Unlocked and active paths ready for you to train.
-*   **Emerald Glow 🌲**: Fully mastered branches showing your completed progress.
+*   **Green paths**: Unlocked routes ready for you to train.
+*   **Gold paths**: Fully mastered branches showing your completed progress.
 
 ---
 
@@ -75,8 +75,8 @@ Socket modifiers into your exercises to customize your training pace and boost r
 
 ---
 
-## 🎸 The Bard's Guild Soundtracks
+## 🎼 The Sylvan Suite
 
-Immerse yourself in the world with procedural music synthesized directly in your browser:
-*   **Tavern Theme**: A relaxing, acoustic lute loop to listen to while studying your skill tree.
-*   **Battle Theme**: Fast-paced war drums and driving bass lines to pump you up during workouts.
+An original score generated live in your browser with the Web Audio API — no audio files:
+*   **Grove Theme**: Slow harp arpeggios, a warm string pad, a breathy wooden flute melody, wind in the leaves and distant birdsong while you explore the tree.
+*   **Trial Theme**: Frame drums, a driving low-string ostinato and a horn call to carry you through workouts.

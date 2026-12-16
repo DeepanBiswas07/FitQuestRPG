@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>paint</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style></head>
+<body>
+<script>
+const W = 2400, H = 1350;
+let seed = 1;
+function rng() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const R = (a, b) => a + rng() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (c1, c2, t) => c1.map((v, i) => Math.round(lerp(v, c2[i], t)));
+const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+const FOG = [238, 236, 214];
+const SUN = { x: W * 0.6, y: -H * 0.08 };
+const fogOf = d => Math.pow(1 - d, 1.25) * 0.92;          // how much fog at depth d (0 far .. 1 near)
+const fogC = (c, d) => mix(c, FOG, fogOf(d));
+
+function canvas() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+
+/* ---------- sky & light ---------- */
+function sky(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#fbf3d6'); g.addColorStop(0.35, '#f1eed6'); g.addColorStop(0.7, '#dfe6cc'); g.addColorStop(1, '#c4d3b2');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const s = ctx.createRadialGradient(SUN.x, SUN.y, 0, SUN.x, SUN.y, W * 0.65);
+  s.addColorStop(0, 'rgba(255,250,225,1)'); s.addColorStop(0.15, 'rgba(255,240,195,0.75)'); s.addColorStop(0.45, 'rgba(250,230,170,0.25)'); s.addColorStop(1, 'rgba(250,230,170,0)');
+  ctx.fillStyle = s; ctx.fillRect(0, 0, W, H);
+}
+
+function mistBand(ctx, y, h, a) {
+  const g = ctx.createLinearGradient(0, y - h, 0, y + h);
+  g.addColorStop(0, rgba(FOG, 0)); g.addColorStop(0.5, rgba(FOG, a)); g.addColorStop(1, rgba(FOG, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, y - h, W, h * 2);
+}
+
+function rays(ctx, count, alpha, blur) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.filter = `blur(${blur}px)`;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.PI / 2 + R(-0.42, 0.3);
+    const spread = R(0.008, 0.035);
+    const len = H * 1.6;
+    ctx.beginPath();
+    ctx.moveTo(SUN.x, SUN.y);
+    ctx.lineTo(SUN.x + Math.cos(ang - spread) * len, SUN.y + Math.sin(ang - spread) * len);
+    ctx.lineTo(SUN.x + Math.cos(ang + spread) * len, SUN.y + Math.sin(ang + spread) * len);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(SUN.x, SUN.y, SUN.x, SUN.y + len * 0.8);
+    const a = alpha * R(0.4, 1);
+    g.addColorStop(0, `rgba(255,244,200,${a})`); g.addColorStop(0.5, `rgba(255,236,180,${a * 0.55})`); g.addColorStop(1, 'rgba(255,236,180,0)');
+    ctx.fillStyle = g; ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- ground ---------- */
+function ground(ctx, d, yBase, amp) {
+  const col = fogC([92, 118, 70], d), hi = fogC([196, 200, 120], d);
+  ctx.beginPath(); ctx.moveTo(0, H);
+  const ph = R(0, 6);
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, yBase + Math.sin(x / 260 + ph) * amp + Math.sin(x / 90 + ph * 2) * amp * 0.3);
+  ctx.lineTo(W, H); ctx.closePath();
+  const g = ctx.createLinearGradient(0, yBase - amp, 0, H);
+  g.addColorStop(0, rgba(hi)); g.addColorStop(0.25, rgba(col)); g.addColorStop(1, rgba(mix(col, [30, 50, 30], d * 0.5)));
+  ctx.fillStyle = g; ctx.fill();
+  // grass tufts
+  const n = 900 * d + 200;
+  for (let i = 0; i < n; i++) {
+    const x = R(0, W); const y = yBase + Math.sin(x / 260 + ph) * amp + R(0, H - yBase) * 0.9;
+    const hgt = R(6, 26) * (0.4 + d);
+    ctx.strokeStyle = rgba(rng() < 0.3 ? hi : mix(col, [40, 70, 40], 0.3), R(0.3, 0.8));
+    ctx.lineWidth = R(0.8, 2) * (0.5 + d);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + R(-4, 4), y - hgt * 0.6, x + R(-10, 10), y - hgt); ctx.stroke();
+  }
+}
+
+/* ---------- trees ---------- */
+function trunk(ctx, x, d, opts = {}) {
+  const baseY = opts.baseY ?? (H * lerp(0.6, 1.04, d));
+  const topY = -80;
+  const w = opts.w ?? lerp(9, 130, Math.pow(d, 1.5)) * R(0.8, 1.25);
+  const sway = (opts.sway ?? R(-1, 1)) * w * 0.35, ph = R(0, 6), freq = R(1.0, 2.2);
+  const steps = 80;
+  const left = [], right = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps; const y = lerp(topY, baseY, t);
+    const cx = x + Math.sin(t * freq + ph) * sway;
+    let ww = w * lerp(0.7, 1, t);
+    if (t > 0.84) ww *= 1 + Math.pow((t - 0.84) / 0.16, 2.4) * 1.7;
+    left.push([cx - ww / 2, y]); right.push([cx + ww / 2, y]);
+  }
+  const dark = opts.dark ?? 0;
+  const shadow = fogC(mix([66, 76, 64], [26, 34, 26], dark), d);
+  const base = fogC(mix([164, 168, 150], [70, 78, 60], dark), d);
+  const lit = fogC(mix([240, 234, 208], [168, 150, 104], dark), d);
+  const g = ctx.createLinearGradient(x - w * 0.6, 0, x + w * 0.6, 0);
+  g.addColorStop(0, rgba(shadow)); g.addColorStop(0.42, rgba(base)); g.addColorStop(0.8, rgba(lit)); g.addColorStop(1, rgba(mix(lit, [255, 246, 214], 0.4)));
+  ctx.beginPath(); ctx.moveTo(...left[0]);
+  left.forEach(p => ctx.lineTo(...p)); for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(...right[i]);
+  ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip();
+  // long smooth bark streaks
+  const streaks = Math.floor(w * 1.4) + 6;
+  for (let i = 0; i < streaks; i++) {
+    const side = R(0.05, 0.95), t0 = R(-0.1, 0.8), t1 = t0 + R(0.15, 0.6);
+    ctx.beginPath();
+    for (let k = 0; k <= 24; k++) {
+      const t = Math.max(0, Math.min(1, lerp(t0, t1, k / 24))); const idx = Math.round(t * steps);
+      ctx.lineTo(lerp(left[idx][0], right[idx][0], side) + Math.sin(k * 0.7 + i) * w * 0.01, left[idx][1]);
+    }
+    const isDark = rng() < 0.65;
+    ctx.strokeStyle = isDark ? rgba(mix(shadow, [20, 26, 20], 0.4), R(0.05, 0.16)) : rgba(lit, R(0.06, 0.2));
+    ctx.lineWidth = R(0.6, 3) * lerp(0.4, 1.4, d);
+    ctx.stroke();
+  }
+  // silver-bark lenticels
+  for (let i = 0; i < w * 2.2; i++) {
+    const t = R(0, 0.85), idx = Math.round(t * steps), side = R(0.05, 0.85);
+    const px = lerp(left[idx][0], right[idx][0], side), py = left[idx][1];
+    ctx.strokeStyle = rgba(mix(shadow, [30, 34, 28], 0.4), R(0.08, 0.25));
+    ctx.lineWidth = R(0.5, 1.6) * lerp(0.4, 1.3, d);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + R(3, 12) * lerp(0.3, 1.3, d), py + R(-0.5, 0.5)); ctx.stroke();
+  }
+  // moss creeping up from the roots, lit side brighter
+  for (let i = 0; i < w * 3; i++) {
+    const t = 1 - Math.pow(rng(), 2.2) * 0.3, idx = Math.min(steps, Math.round(t * steps));
+    const side = R(0, 1), px = lerp(left[idx][0], right[idx][0], side), py = left[idx][1];
+    const c = mix([84, 118, 58], [176, 192, 92], side * 0.8);
+    ctx.fillStyle = rgba(fogC(mix(c, [40, 56, 34], dark * 0.5), d), R(0.15, 0.45));
+    ctx.beginPath(); ctx.ellipse(px, py, R(2, 10) * lerp(0.4, 1.5, d), R(1, 4) * lerp(0.4, 1.5, d), 0, 0, 7); ctx.fill();
+  }
+  // shade toward shadow side
+  const sg = ctx.createLinearGradient(x - w * 0.6, 0, x + w * 0.2, 0);
+  sg.addColorStop(0, rgba(shadow, 0.35)); sg.addColorStop(1, rgba(shadow, 0));
+  ctx.fillStyle = sg; ctx.fillRect(x - w * 2, topY, w * 3, baseY - topY + 50);
+  ctx.restore();
+  // rim light
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  ctx.strokeStyle = `rgba(255,240,196,${lerp(0.12, 0.7, d)})`; ctx.lineWidth = Math.max(1, w * 0.045);
+  ctx.filter = `blur(${Math.max(0.6, w * 0.025)}px)`;
+  ctx.beginPath(); right.forEach((p, i) => i ? ctx.lineTo(p[0] - w * 0.02, p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  ctx.restore();
+  return { left, right, w, baseY, topY, steps };
+}
+
+const LEAF_PAL = [[214, 182, 84], [236, 210, 118], [176, 190, 82], [128, 162, 74], [92, 132, 66], [246, 228, 150]];
+
+function leafCluster(ctx, cx, cy, rw, rh, d, n, size = 1) {
+  for (let i = 0; i < n; i++) {
+    const a = R(0, Math.PI * 2), r = Math.sqrt(rng());
+    const x = cx + Math.cos(a) * r * rw, y = cy + Math.sin(a) * r * rh;
+    const lightT = Math.max(0, Math.min(1, 0.45 + ((x - cx) / rw) * 0.3 - ((y - cy) / rh) * 0.45));
+    let c = LEAF_PAL[Math.floor(rng() * LEAF_PAL.length)];
+    c = mix(mix(c, [50, 74, 46], (1 - lightT) * 0.6), [255, 244, 200], lightT * 0.22);
+    ctx.fillStyle = rgba(fogC(c, d), R(0.6, 0.95));
+    const s = R(2.5, 6) * lerp(0.35, 1.7, d) * size;
+    ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.42, R(-0.4, 0.4) + (rng() < 0.5 ? 0 : Math.PI / 2), 0, 7); ctx.fill();
+  }
+}
+
+function foliageMass(ctx, cx, cy, rw, rh, d) {
+  // soft base volume: one shadow fill + one lit fill, each blurred once
+  ctx.save();
+  ctx.filter = `blur(${Math.max(2, rw * 0.09)}px)`;
+  const blobs = [];
+  for (let i = 0; i < 9; i++) blobs.push([cx + R(-rw, rw) * 0.8, cy + R(-rh, rh) * 0.6, rw * R(0.35, 0.6), rh * R(0.45, 0.8)]);
+  ctx.fillStyle = rgba(fogC([70, 100, 56], d), 0.8);
+  ctx.beginPath(); blobs.forEach(([x, y, a, b]) => { ctx.moveTo(x + a, y); ctx.ellipse(x, y, a, b, 0, 0, 7); }); ctx.fill();
+  ctx.fillStyle = rgba(fogC([198, 188, 98], d), 0.55);
+  ctx.beginPath(); blobs.forEach(([x, y, a, b]) => { ctx.moveTo(x + a * 0.6 + rw * 0.15, y - rh * 0.2); ctx.ellipse(x + rw * 0.15, y - rh * 0.2, a * 0.6, b * 0.5, 0, 0, 7); }); ctx.fill();
+  ctx.restore();
+  // crisp leaves on top
+  leafCluster(ctx, cx, cy, rw, rh, d, Math.floor(rw * rh * 0.06 * lerp(0.5, 0.9, d)) + 60);
+  // sun glints through the leaves
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 6; i++) {
+    const x = cx + R(-rw, rw) * 0.7, y = cy + R(-rh, rh) * 0.6, r = R(4, 14) * lerp(0.5, 1.5, d);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,250,220,0.7)'); g.addColorStop(1, 'rgba(255,240,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function crown(ctx, tr, d) {
+  // horizontal tiers of foliage high up the tree, elven-style
+  const tiers = Math.floor(R(2, 4));
+  for (let k = 0; k < tiers; k++) {
+    const t = R(0.0, 0.34), idx = Math.round(t * tr.steps);
+    const cx = (tr.left[idx][0] + tr.right[idx][0]) / 2, cy = tr.left[idx][1];
+    const span = tr.w * R(3, 6) + 40 * d;
+    const dir = rng() < 0.5 ? -1 : 1;
+    // limb
+    ctx.strokeStyle = rgba(fogC([104, 104, 90], d), 0.95); ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(1, tr.w * 0.14);
+    const ex = cx + dir * span * 0.75, ey = cy - span * R(0.05, 0.2);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(cx + dir * span * 0.4, cy - span * 0.02, ex, ey); ctx.stroke();
+    foliageMass(ctx, cx + dir * span * 0.5, ey - span * 0.04, span * 0.6, span * 0.16, d);
+  }
+}
+
+function lightPath(ctx) {
+  const vx = W * 0.57, vy = H * 0.7;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(W * 0.36, H); ctx.bezierCurveTo(W * 0.48, H * 0.88, W * 0.5, H * 0.78, vx - 12, vy);
+  ctx.lineTo(vx + 14, vy); ctx.bezierCurveTo(W * 0.6, H * 0.8, W * 0.62, H * 0.9, W * 0.7, H); ctx.closePath();
+  const g = ctx.createLinearGradient(0, vy, 0, H);
+  g.addColorStop(0, 'rgba(255,246,214,0.95)'); g.addColorStop(0.5, 'rgba(236,226,186,0.75)'); g.addColorStop(1, 'rgba(196,190,140,0.55)');
+  ctx.fillStyle = g; ctx.filter = 'blur(3px)'; ctx.fill();
+  ctx.restore();
+  // glow at vanishing point
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  const gg = ctx.createRadialGradient(vx, vy - 40, 0, vx, vy - 40, W * 0.22);
+  gg.addColorStop(0, 'rgba(255,250,226,0.95)'); gg.addColorStop(0.3, 'rgba(255,238,190,0.45)'); gg.addColorStop(1, 'rgba(255,230,170,0)');
+  ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+function motes(ctx, n, maxR, alpha) {
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  for (let i = 0; i < n; i++) {
+    const x = R(0, W), y = R(H * 0.1, H * 0.95), r = R(1, maxR);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+    g.addColorStop(0, `rgba(255,248,215,${alpha})`); g.addColorStop(0.25, `rgba(255,236,170,${alpha * 0.5})`); g.addColorStop(1, 'rgba(255,236,170,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function ferns(ctx, n, d, yMin, xr = [-50, W + 50], dark = 0) {
+  for (let i = 0; i < n; i++) {
+    const x = R(xr[0], xr[1]), y = R(yMin, H + 40);
+    const len = R(90, 240) * lerp(0.5, 1.5, d);
+    const ang = -Math.PI / 2 + R(-1, 1);
+    const col = fogC(mix(rng() < 0.5 ? [86, 128, 66] : [132, 164, 76], [36, 58, 34], dark), d);
+    ctx.strokeStyle = rgba(col, 0.95); ctx.lineWidth = 2 * lerp(0.5, 1.5, d);
+    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+    const bend = R(-0.6, 0.6);
+    const mx = lerp(x, ex, 0.5) + Math.cos(ang + Math.PI / 2) * len * bend * 0.3, my = lerp(y, ey, 0.5) + Math.sin(ang + Math.PI / 2) * len * bend * 0.3;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+    for (let k = 1; k < 18; k++) {
+      const t = k / 18;
+      const px = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * mx + t * t * ex;
+      const py = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * my + t * t * ey;
+      const lw = len * 0.22 * (1 - t * 0.85);
+      for (const s of [-1, 1]) {
+        const a2 = ang + s * 1.15 - bend * 0.3;
+        const lt = s > 0 ? 0.35 : 0;
+        ctx.fillStyle = rgba(mix(col, [226, 218, 140], lt + rng() * 0.15), 0.9);
+        ctx.beginPath(); ctx.ellipse(px + Math.cos(a2) * lw / 2, py + Math.sin(a2) * lw / 2, lw / 2, lw / 7, a2, 0, 7); ctx.fill();
+      }
+    }
+  }
+}
+
+function flowers(ctx, n, d, yMin) {
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const x = R(0, W), y = R(yMin, H);
+    const r = R(2, 4.5) * lerp(0.5, 1.3, d);
+    ctx.fillStyle = rgba(fogC([252, 250, 236], d), 0.95);
+    for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.6, r * 0.9, r * 0.5, a, 0, 7); ctx.fill(); }
+    ctx.fillStyle = rgba([236, 196, 90]); ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'screen';
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 6); g.addColorStop(0, 'rgba(255,250,220,0.35)'); g.addColorStop(1, 'rgba(255,250,220,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 6, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+}
+
+/* ---------- compose layers ---------- */
+const CLEAR_X = W * 0.57;
+function placeTrees(n, clearHalf) {
+  const xs = [];
+  let tries = 0;
+  while (xs.length < n && tries++ < 500) {
+    const x = R(-W * 0.03, W * 1.03);
+    if (Math.abs(x - CLEAR_X) < clearHalf) continue;
+    if (xs.some(o => Math.abs(o - x) < W / n * 0.45)) continue;
+    xs.push(x);
+  }
+  return xs;
+}
+
+function backLayer() {
+  seed = 11; const c = canvas(), ctx = c.getContext('2d');
+  sky(ctx);
+  const depths = [0.06, 0.14, 0.23, 0.33, 0.43, 0.53];
+  depths.forEach((d, li) => {
+    const n = Math.round(lerp(22, 7, li / (depths.length - 1)));
+    const xs = placeTrees(n, lerp(0, W * 0.16, li / (depths.length - 1)));
+    xs.forEach(x => { const tr = trunk(ctx, x, d); if (li >= 1) crown(ctx, tr, d); });
+    ground(ctx, d, H * lerp(0.62, 0.84, li / depths.length), lerp(5, 16, d));
+    mistBand(ctx, H * lerp(0.6, 0.82, li / depths.length), H * 0.1, 0.5);
+    if (li === 3) lightPath(ctx);
+  });
+  rays(ctx, 30, 0.55, 12);
+  rays(ctx, 12, 0.35, 40);
+  // warm golden grade
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light';
+  const gr = ctx.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, 'rgba(255,214,120,0.55)'); gr.addColorStop(0.6, 'rgba(255,226,150,0.3)'); gr.addColorStop(1, 'rgba(60,90,50,0.45)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  motes(ctx, 140, 3, 0.65);
+  return c;
+}
+
+function midLayer() {
+  seed = 27; const c = canvas(), ctx = c.getContext('2d');
+  const d = 0.74;
+  [[W * 0.13, 1.1], [W * 0.31, 0.8], [W * 0.84, 1.0]].forEach(([x, s]) => {
+    const tr = trunk(ctx, x, d, { baseY: H * 1.0, w: 120 * s, dark: 0.25 }); crown(ctx, tr, d);
+  });
+  ferns(ctx, 46, d, H * 0.87, [-50, W * 0.42]);
+  ferns(ctx, 40, d, H * 0.87, [W * 0.72, W + 50]);
+  flowers(ctx, 80, d, H * 0.89);
+  return c;
+}
+
+function frontLayer() {
+  seed = 51; const c = canvas(), ctx = c.getContext('2d');
+  const d = 1;
+  trunk(ctx, W * 0.035, d, { w: 280, baseY: H * 1.12, dark: 0.75, sway: 0.3 });
+  trunk(ctx, W * 0.965, d, { w: 320, baseY: H * 1.12, dark: 0.8, sway: -0.3 });
+  ferns(ctx, 22, 1, H * 0.93, [-60, W * 0.28], 0.45);
+  ferns(ctx, 22, 1, H * 0.93, [W * 0.76, W + 60], 0.45);
+  for (let i = 0; i < 4; i++) foliageMass(ctx, R(-60, W * 0.16), R(-40, 120), R(160, 260), R(70, 120), 1);
+  for (let i = 0; i < 4; i++) foliageMass(ctx, R(W * 0.84, W + 60), R(-40, 120), R(160, 260), R(70, 120), 1);
+  // depth of field: bake a soft blur
+  const b = canvas(), bx = b.getContext('2d'); bx.filter = 'blur(3.5px)'; bx.drawImage(c, 0, 0);
+  return b;
+}
+
+setTimeout(() => {
+window.layers = { back: backLayer(), mid: midLayer(), front: frontLayer() };
+// preview composite
+const view = canvas(); const v = view.getContext('2d');
+v.drawImage(layers.back, 0, 0); v.drawImage(layers.mid, 0, 0);
+v.drawImage(layers.front, 0, 0);
+document.body.appendChild(view);
+window.done = true;
+}, 50);
+</script>
+</body></html>
